@@ -259,6 +259,7 @@ fun Gestures(name:String) {
     val header=name=="滚动标题" || name=="滚动玻璃"
     var moving by remember { mutableIntStateOf(-1) }
     var shift by remember { mutableFloatStateOf(0f) }
+    val firstNumber by remember { derivedStateOf { list.firstVisibleItemIndex+1 } }
     val small by remember { derivedStateOf { list.firstVisibleItemIndex>0 || list.firstVisibleItemScrollOffset>80 } }
     val density=LocalDensity.current
     val step=with(density) { 82.dp.toPx() }
@@ -316,7 +317,7 @@ fun Gestures(name:String) {
             }
         }) {
             if(header) Glass(Modifier.fillMaxWidth().padding(6.dp).animateContentSize().height(if(small) 52.dp else 86.dp)) {
-                Text("风景收藏    ${list.firstVisibleItemIndex+1}",fontSize=if(small) 17.sp else 26.sp)
+                Text("风景收藏    $firstNumber",fontSize=if(small) 17.sp else 26.sp)
             }
         }
     }

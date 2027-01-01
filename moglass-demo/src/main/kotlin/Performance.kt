@@ -61,7 +61,7 @@ fun Performance(scene:Int) {
     var test by rememberSaveable { mutableIntStateOf(0) }
     var original by rememberSaveable { mutableStateOf(false) }
     var auto by rememberSaveable { mutableStateOf(false) }
-    val activity=LocalContext.current as MainActivity
+    val activity=requireNotNull(androidx.activity.compose.LocalActivity.current)
     val meter=LocalGlassMeter.current
     var readout by remember { mutableStateOf("正在采集窗口帧…") }
     val frames=remember(test,original,auto) { Frames(SystemClock.elapsedRealtime()) }
@@ -82,7 +82,7 @@ fun Performance(scene:Int) {
             delay(1500)
             val s=frames.sample(SystemClock.elapsedRealtime())
             val mem=withContext(Dispatchers.Default) { Debug.getPss()/1024 }
-            readout=String.format("窗口 %.1f FPS     屏幕 %.1f Hz\n平均 %.2f ms     P95 %.2f     P99 %.2f\n超时 %d 帧     缺样 %d     PSS %d MB",s.fps,activity.display?.refreshRate?:0f,s.mean,s.p95,s.p99,s.jank,s.lost,mem)
+            readout=String.format(java.util.Locale.CHINA,"窗口 %.1f FPS     屏幕 %.1f Hz\n平均 %.2f ms     P95 %.2f     P99 %.2f\n超时 %d 帧     缺样 %d     PSS %d MB",s.fps,activity.display?.refreshRate?:0f,s.mean,s.p95,s.p99,s.jank,s.lost,mem)
         }
     }
     Feed {

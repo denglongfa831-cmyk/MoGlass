@@ -50,7 +50,7 @@ fun Lab(scene:Int, setScene:(Int)->Unit) {
     var raw by rememberSaveable { mutableStateOf(prefs.getString("last",null) ?: GlassStyle.Liquid.json()) }
     val style=remember(raw) { decode(raw) }
     fun change(s:GlassStyle) { raw=s.json() }
-    fun message(s:String)=android.widget.Toast.makeText(context,s,0).show()
+    fun message(s:String)=android.widget.Toast.makeText(context,s,android.widget.Toast.LENGTH_SHORT).show()
     val scope=rememberCoroutineScope()
     val writer=rememberLauncherForActivityResult(CreateDocument("application/json")) { uri ->
         if(uri!=null) scope.launch {
@@ -105,7 +105,7 @@ fun Lab(scene:Int, setScene:(Int)->Unit) {
                 }
                 if(expanded || mode==3) items(if(expanded) 13 else 1) { i ->
                     val values=style.values()
-                    Text(labels[i]+"    "+String.format("%.2f",values[i]),fontSize=14.sp)
+                    Text(labels[i]+"    "+String.format(java.util.Locale.CHINA,"%.2f",values[i]),fontSize=14.sp)
                     GlassSlider((values[i]-lows[i])/(highs[i]-lows[i])) { v ->
                         change(values.toMutableList().apply { set(i,lows[i]+v*(highs[i]-lows[i])) }.style(style.progressive))
                     }
