@@ -1,0 +1,7 @@
+dependencies {
+    implementation project(':moglass-components')
+    implementation 'androidx.activity:activity-compose:1.13.0'
+    implementation('io.github.neoruaa.glasmio:glasmio-glass:0.1.8') {
+        exclude module: 'glasmio-icons'
+    }
+}

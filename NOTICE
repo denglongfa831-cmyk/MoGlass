@@ -1,0 +1,22 @@
+MoGlass 0.1.0
+Copyright 2026 MoQiu
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+Glasmio 0.1.8, Copyright 2026 NEORUAA (Apache-2.0)
+https://github.com/NEORUAA/Glasmio/tree/v0.1.8
+Track.kt relocates GlasmioSliderTrackConfiguration.kt and includes sliderBarPosition
+from GlasmioSlider.kt, with private visibility for the helper. The demo supplies
+only the boolean composition local from SfSymbol.kt required by GlassSurface.
+The reference mode uses the published glasmio-glass and glasmio-core binaries,
+excluding glasmio-icons. See licenses/Glasmio.md and the bundled AAR notices.
+No upstream demo fonts, wallpapers, Tapbacks or symbol collections are included.
+
+AndroidLiquidGlass / Backdrop, Copyright 2025 Kyant and contributors (Apache-2.0)
+Glasmio embeds an adaptation of Backdrop 2.0.1. See licenses/Backdrop.md.
+Glasmio also uses Kyant Capsule and Shapes. MoGlass reviewed Backdrop 2.0.2
+and Cloudy 1.0.0 (Jaewoong Eum / skydoves, Apache-2.0) as design references.
+MoGlass optics and progressive filtering are independent implementations.
+
+AndroidX and Material components, The Android Open Source Project (Apache-2.0)
+Kotlin and coroutines, JetBrains and contributors (Apache-2.0)
+Gradle Wrapper, Gradle contributors (Apache-2.0)

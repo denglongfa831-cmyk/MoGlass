@@ -1,0 +1,1 @@
+dependencies { api project(':moglass-motion'); api project(':moglass-optics'); api project(':moglass-blur') }
