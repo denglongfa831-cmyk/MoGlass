@@ -60,10 +60,11 @@ internal class Frames(start:Long) {
 fun Performance(scene:Int) {
     var test by rememberSaveable { mutableIntStateOf(0) }
     var original by rememberSaveable { mutableStateOf(false) }
+    var auto by rememberSaveable { mutableStateOf(false) }
     val activity=LocalContext.current as MainActivity
     val meter=LocalGlassMeter.current
     var readout by remember { mutableStateOf("正在采集窗口帧…") }
-    val frames=remember(test,original) { Frames(SystemClock.elapsedRealtime()) }
+    val frames=remember(test,original,auto) { Frames(SystemClock.elapsedRealtime()) }
     DisposableEffect(frames) {
         val thread=HandlerThread("MoGlass frames").apply { start() }
         val listener=Window.OnFrameMetricsAvailableListener { _,m,dropped ->
@@ -85,7 +86,11 @@ fun Performance(scene:Int) {
         }
     }
     Feed {
-        Title("性能")
+        Row(verticalAlignment=Alignment.CenterVertically) {
+            Title("性能")
+            Spacer(Modifier.weight(1f))
+            GlassButton(if(auto) "停止回放" else "自动回放") { auto=!auto }
+        }
         Segment(listOf("MoGlass","Glasmio 0.1.8"),if(original) 1 else 0) { original=it==1 }
         LazyRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             itemsIndexed(listOf("1 个","5 个","10 个","20 个","快速滚动","多层","持续拖动")) { i,label ->
@@ -93,7 +98,7 @@ fun Performance(scene:Int) {
             }
         }
         val count=listOf(1,5,10,20,1,3,1)[test]
-        Stage(scene,GlassStyle.Liquid,when(test){4->7;5->5;6->2;else->0},Modifier.fillMaxWidth().height(275.dp),original,if(test==5) 1 else count)
+        Stage(scene,GlassStyle.Liquid,when(test){4->7;5->5;6->2;else->0},Modifier.fillMaxWidth().height(275.dp),original,if(test==5) 1 else count,auto)
         Text(if(original) "Glasmio 0.1.8" else "AGSL  /  RenderEffect",fontWeight=FontWeight.Bold)
         Text("场景 $count   ·   页面 ${meter.count}   ·   每 1.5 秒采样")
         Text(readout,lineHeight=27.sp,fontSize=15.sp)

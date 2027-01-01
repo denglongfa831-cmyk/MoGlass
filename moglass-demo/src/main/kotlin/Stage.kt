@@ -81,7 +81,7 @@ fun Original(modifier: Modifier, backdrop: LayerBackdrop, corner: Float) {
 }
 
 @Composable
-fun Stage(scene: Int, style: GlassStyle, mode: Int, modifier: Modifier, original: Boolean=false, count: Int=1) {
+fun Stage(scene: Int, style: GlassStyle, mode: Int, modifier: Modifier, original: Boolean=false, count: Int=1, auto:Boolean=false) {
     val ref=rememberLayerBackdrop()
     var pos by rememberSaveable { mutableFloatStateOf(.46f) }
     var vert by rememberSaveable { mutableFloatStateOf(.48f) }
@@ -90,6 +90,25 @@ fun Stage(scene: Int, style: GlassStyle, mode: Int, modifier: Modifier, original
         anim.animateFloat(0f,2f*PI.toFloat(),infiniteRepeatable(tween(9000,easing=LinearEasing)),label="wave").value
     } else 0f
     val scroll=rememberLazyListState()
+    // Frame-time based trajectory shared by both renderers, independent of screen Hz.
+    val clock=remember { mutableFloatStateOf(0f) }
+    val speed=LocalDensity.current.density*1250f
+    LaunchedEffect(auto,mode,count,original) {
+        clock.floatValue=0f
+        if(auto) {
+            if(mode==7) scroll.scrollToItem(0)
+            val start=withFrameNanos { it }
+            var last=start
+            while(isActive) {
+                val now=withFrameNanos { it }
+                if(mode==7) {
+                    if(!scroll.canScrollForward) scroll.scrollToItem(0)
+                    scroll.scrollBy(speed*(now-last)/1e9f)
+                } else clock.floatValue=(now-start)/1e9f
+                last=now
+            }
+        }
+    }
     CompositionLocalProvider(LocalFastScroll provides scroll.isScrollInProgress) {
         SampleStage(original,ref,modifier.clip(RoundedCornerShape(32.dp)),background={
             Box(Modifier.fillMaxSize()) {
@@ -141,14 +160,21 @@ fun Stage(scene: Int, style: GlassStyle, mode: Int, modifier: Modifier, original
                         val rows=(count+cols-1)/cols
                         repeat(count) { i ->
                             val tile=Modifier.offset(maxWidth*(i%cols)/cols,maxHeight*(i/cols)/rows)
-                                .size(maxWidth/cols,maxHeight/rows).padding(3.dp)
+                                .size(maxWidth/cols,maxHeight/rows).padding(4.dp)
+                                .offset { IntOffset(0,(if(auto) 3.dp.toPx()*sin(clock.floatValue*4+i) else 0f).roundToInt()) }
                             if(original) Original(tile,ref,style.corner) else Glass(tile,style)
                         }
                     }
                     else -> {
                         val lens=Modifier.offset { IntOffset(
-                            ((pos+springX.value)*(w-2*half)).roundToInt(),
-                            ((vert+springY.value)*(h-2*half)).roundToInt()) }.size(side).then(drag)
+                            ((if(auto) .5f+.46f*sin(clock.floatValue*2) else pos+springX.value)*(w-2*half)).roundToInt(),
+                            ((if(auto) .5f+.44f*sin(clock.floatValue*4) else vert+springY.value)*(h-2*half)).roundToInt()) }.size(side).then(if(auto) Modifier.graphicsLayer {
+                            if(mode==2) {
+                                val stretch=style.stretch*cos(clock.floatValue*4)
+                                scaleX=1f+stretch
+                                scaleY=1f-stretch
+                            }
+                        } else drag)
                         if(mode==5) {
                             val base=Modifier.align(Alignment.Center).fillMaxWidth(.85f).height(108.dp)
                             val top=Modifier.align(Alignment.BottomCenter).padding(18.dp).fillMaxWidth().height(64.dp)
